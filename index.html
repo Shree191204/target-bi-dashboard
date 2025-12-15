@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Target BI Dashboard – Merchandise Sales Analytics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    color: #2c3e50;
+    line-height: 1.6;
+}
+
+header {
+    background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(204, 0, 0, 0.3);
+}
+
+header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+header p {
+    font-size: 1.2em;
+    opacity: 0.95;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+}
+
+.card-full {
+    grid-column: 1 / -1;
+}
+
+.section-title {
+    font-size: 1.8em;
+    color: #cc0000;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #cc0000;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.kpi-card {
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border-left: 5px solid #cc0000;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.kpi-card:hover {
+    border-left-width: 8px;
+    transform: scale(1.05);
+}
+
+.kpi-value {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #cc0000;
+    margin-bottom: 5px;
+}
+
+.kpi-label {
+    font-size: 1em;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.chart-container {
+    margin-top: 20px;
+}
+
+.chart-title {
+    font-size: 1.3em;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.bar-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 300px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.bar {
+    flex: 1;
+    margin: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.bar-fill {
+    width: 100%;
+    background: linear-gradient(to top, #cc0000, #ff3333);
+    border-radius: 8px 8px 0 0;
+    transition: all 0.5s ease;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(204, 0, 0, 0.3);
+}
+
+.bar-fill:hover {
+    transform: scaleY(1.05);
+    background: linear-gradient(to top, #990000, #cc0000);
+}
+
+.bar-value {
+    position: absolute;
+    top: -30px;
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+    color: #cc0000;
+    font-size: 1.1em;
+}
+
+.bar-label {
+    margin-top: 10px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.pie-chart-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.insights-list {
+    list-style: none;
+}
+
+.insights-list li {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #f8f9fa;
+    border-left: 4px solid #cc0000;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.insights-list li:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.metric-box {
+    background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.metric-box h3 {
+    font-size: 2em;
+    margin-bottom: 5px;
+}
+
+.metric-box p {
+    opacity: 0.9;
+    font-size: 0.9em;
+}
+
+.trend-indicator {
+    display: inline-block;
+    padding: 5px 12px;
+    background: #28a745;
+    color: white;
+    border-radius: 20px;
+    font-size: 0.85em;
+    margin-left: 10px;
+}
+
+footer {
+    background: #2c3e50;
+    color: #ecf0f1;
+    text-align: center;
+    padding: 30px 20px;
+    margin-top: 50px;
+}
+
+.scatter-plot {
+    position: relative;
+    height: 300px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeIn 0.6s ease-out;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🎯 Target Business Intelligence Dashboard</h1>
+    <p>Advanced Merchandise Sales Analytics & Performance Metrics</p>
+</header>
+
+<div class="container">
+    
+    <div class="card card-full">
+        <h2 class="section-title">📊 Executive Summary</h2>
+        <p style="font-size: 1.1em; line-height: 1.8;">
+            This dashboard provides comprehensive insights into Target's merchandise sales performance across multiple dimensions. 
+            Our analysis reveals strong digital channel adoption, category-specific revenue drivers, and key opportunities for growth optimization.
+        </p>
+    </div>
+
+    <div class="card card-full">
+        <h2 class="section-title">🎯 Key Performance Indicators</h2>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value">$410</div>
+                <div class="kpi-label">Total Revenue</div>
+                <span class="trend-indicator">↑ 12%</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">6</div>
+                <div class="kpi-label">Total Orders</div>
+                <span class="trend-indicator">↑ 8%</span>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">$68.33</div>
+                <div class="kpi-label">Avg Order Value</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">55%</div>
+                <div class="kpi-label">Online Share</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <div class="card" style="grid-column: span 2;">
+            <h3 class="chart-title">📈 Revenue by Product Category</h3>
+            <div class="bar-chart">
+                <div class="bar">
+                    <div class="bar-fill" style="height: 59%;">
+                        <div class="bar-value">$100</div>
+                    </div>
+                    <div class="bar-label">Apparel</div>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" style="height: 82%;">
+                        <div class="bar-value">$140</div>
+                    </div>
+                    <div class="bar-label">Home</div>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" style="height: 100%;">
+                        <div class="bar-value">$170</div>
+                    </div>
+                    <div class="bar-label">Electronics</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="chart-title">🛒 Sales Channel Distribution</h3>
+            <div class="pie-chart-container">
+                <svg viewBox="0 0 200 200" width="200" height="200">
+                    <circle cx="100" cy="100" r="80" fill="#e9ecef"/>
+                    <path d="M100 100 L100 20 A80 80 0 1 1 36 164 Z" fill="#cc0000"/>
+                    <path d="M100 100 L36 164 A80 80 0 0 1 100 20 Z" fill="#666"/>
+                    <text x="130" y="60" font-size="14" font-weight="bold" fill="#fff">55%</text>
+                    <text x="60" y="140" font-size="14" font-weight="bold" fill="#fff">45%</text>
+                </svg>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #cc0000;"></div>
+                    <span>Online</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #666;"></div>
+                    <span>In-Store</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card card-full">
+        <h3 class="chart-title">📉 Order Quantity vs Revenue Analysis</h3>
+        <div class="scatter-plot">
+            <svg viewBox="0 0 600 250" width="100%" height="100%">
+                <defs>
+                    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#cc0000;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ff6666;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                
+                <!-- Axes -->
+                <line x1="50" y1="20" x2="50" y2="220" stroke="#2c3e50" stroke-width="2"/>
+                <line x1="50" y1="220" x2="580" y2="220" stroke="#2c3e50" stroke-width="2"/>
+                
+                <!-- Grid lines -->
+                <line x1="50" y1="70" x2="580" y2="70" stroke="#ddd" stroke-width="1" stroke-dasharray="5,5"/>
+                <line x1="50" y1="120" x2="580" y2="120" stroke="#ddd" stroke-width="1" stroke-dasharray="5,5"/>
+                <line x1="50" y1="170" x2="580" y2="170" stroke="#ddd" stroke-width="1" stroke-dasharray="5,5"/>
+                
+                <!-- Data points with glow effect -->
+                <circle cx="120" cy="180" r="8" fill="url(#grad1)" opacity="0.8"/>
+                <circle cx="120" cy="180" r="12" fill="#cc0000" opacity="0.2"/>
+                
+                <circle cx="200" cy="160" r="8" fill="url(#grad1)" opacity="0.8"/>
+                <circle cx="200" cy="160" r="12" fill="#cc0000" opacity="0.2"/>
+                
+                <circle cx="280" cy="130" r="8" fill="url(#grad1)" opacity="0.8"/>
+                <circle cx="280" cy="130" r="12" fill="#cc0000" opacity="0.2"/>
+                
+                <circle cx="360" cy="170" r="8" fill="url(#grad1)" opacity="0.8"/>
+                <circle cx="360" cy="170" r="12" fill="#cc0000" opacity="0.2"/>
+                
+                <circle cx="440" cy="100" r="8" fill="url(#grad1)" opacity="0.8"/>
+                <circle cx="440" cy="100" r="12" fill="#cc0000" opacity="0.2"/>
+                
+                <circle cx="520" cy="150" r="8" fill="url(#grad1)" opacity="0.8"/>
+                <circle cx="520" cy="150" r="12" fill="#cc0000" opacity="0.2"/>
+                
+                <!-- Trend line -->
+                <line x1="100" y1="190" x2="540" y2="80" stroke="#cc0000" stroke-width="2" stroke-dasharray="10,5" opacity="0.5"/>
+                
+                <!-- Labels -->
+                <text x="300" y="245" font-size="14" text-anchor="middle" fill="#2c3e50" font-weight="600">Order Quantity →</text>
+                <text x="20" y="120" font-size="14" text-anchor="middle" fill="#2c3e50" font-weight="600" transform="rotate(-90 20 120)">Revenue ($) →</text>
+            </svg>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <div class="card">
+            <h3 class="chart-title">💰 Category Performance Metrics</h3>
+            <div class="metric-row">
+                <div class="metric-box">
+                    <h3>41%</h3>
+                    <p>Electronics Share</p>
+                </div>
+                <div class="metric-box">
+                    <h3>34%</h3>
+                    <p>Home Share</p>
+                </div>
+                <div class="metric-box">
+                    <h3>25%</h3>
+                    <p>Apparel Share</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="chart-title">🎯 Strategic Insights</h3>
+            <ul class="insights-list">
+                <li>📱 Electronics leads with $170 revenue (41% of total)</li>
+                <li>🏠 Home goods show strong $140 performance (34%)</li>
+                <li>👕 Apparel contributes $100 with growth potential</li>
+                <li>🌐 Digital channel dominance at 55% indicates shifting consumer behavior</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="card card-full">
+        <h2 class="section-title">💡 Recommendations & Action Items</h2>
+        <ul class="insights-list">
+            <li><strong>Maximize Electronics Potential:</strong> Electronics category demonstrates highest revenue generation. Expand product lines and optimize inventory for high-margin items.</li>
+            <li><strong>Strengthen Digital Strategy:</strong> With 55% online sales share, invest in digital marketing, website optimization, and seamless checkout experiences.</li>
+            <li><strong>Omnichannel Integration:</strong> Bridge the 45% in-store experience with online capabilities through BOPIS (Buy Online, Pick-up In Store) and same-day delivery.</li>
+            <li><strong>Category Cross-Promotion:</strong> Bundle Electronics with Home goods to increase average order value and customer satisfaction.</li>
+            <li><strong>Price Optimization:</strong> Analyze quantity-revenue correlation to optimize pricing strategies across all categories for maximum profitability.</li>
+        </ul>
+    </div>
+
+</div>
+
+<footer>
+    <p><strong>Target Business Intelligence Dashboard</strong></p>
+    <p>MSc Business Analytics | Professional BI Analysis & Reporting</p>
+    <p style="margin-top: 10px; opacity: 0.8;">Data-Driven Decision Making for Retail Excellence</p>
+</footer>
+
+</body>
+</html>
